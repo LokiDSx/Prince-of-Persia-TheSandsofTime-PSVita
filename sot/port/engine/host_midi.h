@@ -3,11 +3,16 @@
 // the game each time music started, looped or a jingle interrupted it.
 //
 // Tracks play as the game mixed them; only the user's volume scales their channel volumes (CC7).
+//
+// The parsers are portable: the PS Vita host (vita/audio_vita.cpp) renders the same songs with its
+// own synthesizer, so MidiPlayer itself exists only in the Windows build.
 #pragma once
 #include <cstdint>
-#include <memory>
 #include <string>
 #include <vector>
+#ifdef _WIN32
+#include <memory>
+#endif
 
 namespace pophost {
 
@@ -28,6 +33,7 @@ bool parseMidi(const std::vector<std::uint8_t>& data, MidiSong& out, std::string
 // closest General MIDI voice to the phones' buzzer.
 bool parseNokiaTone(const std::vector<std::uint8_t>& data, MidiSong& out, std::string& error);
 
+#ifdef _WIN32
 class MidiPlayer {
 public:
     MidiPlayer();
@@ -46,5 +52,6 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
+#endif // _WIN32
 
 } // namespace pophost

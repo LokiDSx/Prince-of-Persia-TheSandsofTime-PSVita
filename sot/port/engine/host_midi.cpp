@@ -1,15 +1,16 @@
 #include "host_midi.h"
 
+#include <algorithm>
+#include <cmath>
+#ifdef _WIN32
 #include <windows.h>
 #include <mmsystem.h>
-
-#include <algorithm>
 #include <atomic>
 #include <chrono>
-#include <cmath>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
+#endif
 
 namespace pophost {
 
@@ -219,7 +220,9 @@ bool parseNokiaTone(const std::vector<std::uint8_t>& data, MidiSong& out, std::s
     return true;
 }
 
-// ---------------------------------------------------------------- player thread
+// ---------------------------------------------------------------- player thread (Windows only)
+
+#ifdef _WIN32
 
 struct MidiPlayer::Impl {
     using Clock = std::chrono::steady_clock;
@@ -399,5 +402,7 @@ std::vector<std::string> MidiPlayer::takeLog() {
     l.swap(impl_->log);
     return l;
 }
+
+#endif // _WIN32
 
 } // namespace pophost

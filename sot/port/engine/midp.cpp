@@ -1,5 +1,8 @@
 #include "midp.h"
 #include "inflate.h"
+#ifndef _WIN32
+#include "font_atlas.h" // GDI-free builds draw from the atlas rasterized on the PC
+#endif
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -856,18 +859,55 @@ void measure(int key, FontFace& ff, char16_t c) {
 } // namespace
 #else
 namespace {
+// No GDI here: the same faces were rasterized on the PC (fontgen/make_font_atlas.cpp) and are linked
+// in, so advances, heights and glyph masks match the Windows build pixel for pixel.
+const popatlas::Face* atlasFace(int key) {
+    const int px = g_fonts.px[key >> 3], style = key & 3;
+    const popatlas::Face* f = popatlas::face(px, style);
+    if (f == nullptr) f = popatlas::face(px, 0);
+    return f;
+}
 FontFace& fontFace(int key) {
     FontFace& ff = g_fonts.faces[key];
-    if (ff.advance.empty()) {
+    if (!ff.advance.empty()) return ff;
+    const popatlas::Face* f = atlasFace(key);
+    ff.advance.assign(0x2000, -1);
+    ff.glyph.resize(0x2000);
+    if (f == nullptr) {
+        // A host size the atlas does not carry; keep the old placeholder metrics so text still runs.
         ff.height = g_fonts.px[key >> 3] + 2;
         ff.ascent = g_fonts.px[key >> 3];
-        ff.advance.assign(0x2000, -1);
-        ff.glyph.resize(0x2000);
+        return ff;
     }
+    ff.height = f->height;
+    ff.ascent = f->ascent;
+    // Advances stay -1 on purpose: measure() fills both the advance and the glyph mask, and it
+    // skips a character whose advance is already known. Pre-filling them here left every mask
+    // empty, so text drew nothing on the device.
     return ff;
 }
-void measure(int, FontFace& ff, char16_t c) {
-    if (c < 0x2000 && ff.advance[c] < 0) ff.advance[c] = (ff.height * 5) / 9;
+void measure(int key, FontFace& ff, char16_t c) {
+    if (c >= 0x2000 || ff.advance[c] >= 0) return;
+    const popatlas::Face* f = atlasFace(key);
+    if (f == nullptr) {
+        ff.advance[c] = (ff.height * 5) / 9;
+        return;
+    }
+    // Characters outside the atlas' range are drawn as the same replacement '?' the caller uses.
+    const char16_t g = c <= 0xFF ? c : u'?';
+    int cw = 0, stride = 0;
+    const unsigned char* bits = nullptr;
+    if (!popatlas::glyph(*f, g, cw, bits, stride)) {
+        ff.advance[c] = 0;
+        return;
+    }
+    ff.advance[c] = f->advance[g];
+    auto& mask = ff.glyph[c];
+    mask.assign(static_cast<std::size_t>(cw) * ff.height, 0);
+    for (int y = 0; y < ff.height; ++y)
+        for (int x = 0; x < cw; ++x)
+            if (bits[static_cast<std::size_t>(y) * stride + (x >> 3)] & (0x80u >> (x & 7)))
+                mask[static_cast<std::size_t>(y) * cw + x] = 1;
 }
 } // namespace
 #endif

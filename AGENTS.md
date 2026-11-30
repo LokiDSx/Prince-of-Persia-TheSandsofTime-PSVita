@@ -2,7 +2,12 @@
 
 Read README.md and sot/docs/ROADMAP.md first; sot/docs/NATIVE_ENGINE.md documents the translator,
 runtime, widescreen and interpolation. The supported build is the Nokia Series 60 JAR (176x208,
-MIDlet 1.1.0, SHA-256 40e7115a...). Reference approaches: ../sod-remastered (closest: same
+MIDlet 1.1.0, SHA-256 40e7115a...).
+
+The shipped target of this repository is the PS Vita port (sot/port/vita: host_vita.cpp, audio_vita.cpp,
+sce_sys bubble artwork, CMake with VITASDK); it reuses sot/port/gen and engine/ unchanged, so the
+Windows build and tools/check_engine.py remain the oracle for the translated code. Releases carry
+pop_sot_vita.vpk (TITLE_ID POPS00001); the game data stays in ux0:data/PoPSOT. Reference approaches: ../sod-remastered (closest: same
 pipeline), ../tes-travels-decomp, ../shadowkey-decomp.
 
 - After completing and verifying a roadmap task, check it off in sot/docs/ROADMAP.md and keep its

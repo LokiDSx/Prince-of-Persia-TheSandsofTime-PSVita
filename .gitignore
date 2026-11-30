@@ -19,3 +19,10 @@ CMakeUserPresets.json
 # Local native game progress
 *.sav
 *.sav.tmp
+sot/port/vita/build/
+sot/port/vita/probe_win/build/
+sot/port/vita/fontgen/build/
+
+# The Vita bubble artwork is source, not a screenshot: the VPK cannot be built without it.
+!sot/port/vita/sce_sys/*.png
+!sot/port/vita/sce_sys/livearea/contents/*.png
