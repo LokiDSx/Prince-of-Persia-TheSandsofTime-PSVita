@@ -24,7 +24,8 @@ if anything goes wrong; `ux0:data/PoPSOT/pop.log` records what the port did.
 Series 60 `.jar` (SHA-256 `40e7115a...`). Other builds with the same layout are loaded with a
 warning in the log and are untested.
 
-1. Download `pop_sot_vita.vpk` from the [Releases page](../../releases) and install it with
+1. Download `pop_sot_vita.vpk` from the
+   [Releases page](https://github.com/LokiDSx/Prince-of-Persia-TheSandsofTime-PSVita/releases) and install it with
    VitaShell, or copy it to the memory card and install it from there.
 2. Copy your `.jar` into `ux0:data/PoPSOT/` (create the folder if it is not there yet).
 3. Start **Prince of Persia SoT** from the LiveArea.
