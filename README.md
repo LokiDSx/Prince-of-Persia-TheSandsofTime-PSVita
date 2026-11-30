@@ -1,4 +1,4 @@
-# Prince of Persia: The Sands of Time — PS Vita
+# Prince of Persia: The Sands of Time - PS Vita
 
 ![Prince of Persia: The Sands of Time Remastered](.github/social-preview.jpg)
 
